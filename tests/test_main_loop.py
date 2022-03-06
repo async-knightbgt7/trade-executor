@@ -2,7 +2,7 @@
 
 We test with ganache-cli mainnet forking.
 """
-
+import json
 import logging
 import os
 import secrets
@@ -22,11 +22,9 @@ from eth_hentai.ganache import fork_network
 from eth_hentai.hotwallet import HotWallet
 from eth_hentai.uniswap_v2 import UniswapV2Deployment, fetch_deployment
 from tradeexecutor.cli.main import app
-from tradeexecutor.ethereum.universe import create_exchange_universe
-from tradeexecutor.state.state import State, AssetIdentifier, Portfolio
+from tradeexecutor.state.state import AssetIdentifier
 
 from tradeexecutor.utils.log import setup_pytest_logging
-from tradingstrategy.exchange import ExchangeUniverse
 
 
 # https://docs.pytest.org/en/latest/how-to/skipping.html#skip-all-test-functions-of-a-class-or-module
@@ -183,6 +181,8 @@ def test_main_loop(
     and then executed one trade.
     """
 
+    debug_dump_file = "/tmp/test_main_loop.debug.json"
+
     # Set up the configuration for the live trader
     environment = {
         "STRATEGY_FILE": strategy_path.as_posix(),
@@ -199,7 +199,7 @@ def test_main_loop(
         "APPROVAL_TYPE": "unchecked",
         "CACHE_PATH": "/tmp/main_loop_tests",
         "TRADING_STRATEGY_API_KEY": os.environ["TRADING_STRATEGY_API_KEY"],
-        "DEBUG_DUMP_FILE": "/tmp/test_main_loop.debug.json",
+        "DEBUG_DUMP_FILE": debug_dump_file,
     }
     # https://typer.tiangolo.com/tutorial/testing/
     runner = CliRunner()
@@ -215,5 +215,11 @@ def test_main_loop(
         raise AssertionError("runner launch failed")
 
     assert result.exit_code == 0
+
+    with open(debug_dump_file, "rt") as inp:
+        debug_dump = json.load(inp)
+
+        # We should have data only for one cycle
+        assert len(debug_dump) == 1
 
 
