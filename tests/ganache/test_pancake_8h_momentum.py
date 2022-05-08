@@ -1,4 +1,4 @@
-g"""Test that Pancake momentum strategy with 8h ticks and 4h candles.
+"""Test that Pancake momentum strategy with 8h ticks and 4h candles.
 
 To run:
 
