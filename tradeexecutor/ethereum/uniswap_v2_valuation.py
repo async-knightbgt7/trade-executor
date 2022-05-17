@@ -4,10 +4,12 @@ from typing import Tuple
 from tradeexecutor.ethereum.uniswap_v2_live_pricing import UniswapV2LivePricing
 from tradeexecutor.state.position import TradingPosition
 from tradeexecutor.state.types import USDollarAmount
-from tradeexecutor.strategy.valuation import ValuationMethod
+from tradeexecutor.strategy.valuation import ValuationModel
 
 
-class UniswapV2PoolRevaluator(ValuationMethod):
+
+
+class UniswapV2PoolRevaluator(ValuationModel):
     """Re-value assets based on their on-chain price.
 
     Does directly JSON-RPC call to get the latest price in the Uniswap pools.
