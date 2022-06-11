@@ -14,7 +14,7 @@ from tradingstrategy.chain import ChainId
 from tradingstrategy.timebucket import TimeBucket
 
 from tradeexecutor.backtest.backtest_execution import BacktestExecutionModel
-from tradeexecutor.backtest.backtest_pricing import BacktestPricingModel
+from tradeexecutor.backtest.backtest_pricing import BacktestSimplePricingModel
 from tradeexecutor.backtest.backtest_routing import BacktestRoutingModel
 from tradeexecutor.backtest.backtest_sync import BacktestSyncer
 from tradeexecutor.backtest.backtest_valuation import BacktestValuationModel
@@ -100,8 +100,8 @@ def routing_model() -> BacktestRoutingModel:
 
 
 @pytest.fixture(scope="module")
-def pricing_model(routing_model, universe) -> BacktestPricingModel:
-    return BacktestPricingModel(universe, routing_model)
+def pricing_model(routing_model, universe) -> BacktestSimplePricingModel:
+    return BacktestSimplePricingModel(universe, routing_model)
 
 
 @pytest.fixture(scope="module")
@@ -138,7 +138,7 @@ def test_get_historical_price(
         state: State,
         wallet: SimulatedWallet,
         universe: TradingStrategyUniverse,
-        pricing_model: BacktestPricingModel,
+        pricing_model: BacktestSimplePricingModel,
         routing_model: BacktestRoutingModel,
     ):
     """Retrieve historical buy and sell price."""
@@ -171,7 +171,7 @@ def test_create_and_execute_backtest_trade(
         wallet: SimulatedWallet,
         universe: TradingStrategyUniverse,
         routing_model: BacktestRoutingModel,
-        pricing_model: BacktestPricingModel,
+        pricing_model: BacktestSimplePricingModel,
         wbnb: AssetIdentifier,
         busd: AssetIdentifier,
     ):
@@ -205,7 +205,7 @@ def test_buy_sell_backtest(
         wallet: SimulatedWallet,
         universe: TradingStrategyUniverse,
         routing_model: BacktestRoutingModel,
-        pricing_model: BacktestPricingModel,
+        pricing_model: BacktestSimplePricingModel,
         wbnb: AssetIdentifier,
         busd: AssetIdentifier,
     ):
