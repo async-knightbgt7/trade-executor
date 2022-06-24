@@ -10,6 +10,7 @@ from typing import Dict, Tuple, List, Optional
 
 import pandas as pd
 
+from tradeexecutor.strategy.pricing_model import PricingModel
 from tradingstrategy.chain import ChainId
 from tradingstrategy.timebucket import TimeBucket
 from tradingstrategy.universe import Universe
@@ -77,7 +78,7 @@ def decide_trades(
         timestamp: pd.Timestamp,
         universe: Universe,
         state: State,
-        position_manager: PositionManager,
+        pricing_model: PricingModel,
         cycle_debug_data: Dict) -> List[TradeExecution]:
     """The brain function to decide the trades on each trading strategy cycle.
 
@@ -102,8 +103,8 @@ def decide_trades(
         Contains current open positions and all previously executed trades, plus output
         for statistics, visualisation and diangnostics of the strategy.
 
-    :param position_manager:
-        Position manager helps to create trade execution instructions to open and close positions.
+    :param pricing_model:
+        Pricing model can tell the buy/sell price of the particular asset at a particular moment.
 
     :param cycle_debug_data:
         Python dictionary for various debug variables you can read or set, specific to this trade cycle.
@@ -150,6 +151,10 @@ def decide_trades(
     # only zero (do nothing) or 1 (open or close) trades
     # decides
     trades = []
+
+    # Create a position manager helper class that allows us easily to create
+    # opening/closing trades for different positions
+    position_manager = PositionManager(timestamp, universe, state, pricing_model)
 
     if current_price >= slow_ema:
         # Entry condition:
