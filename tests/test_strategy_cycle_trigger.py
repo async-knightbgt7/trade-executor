@@ -8,10 +8,6 @@ To run:
     export POLYGON_JSON_RPC="https://bsc-dataseed.binance.org/"
     pytest --log-cli-level=info -s -k test_strategy_cycle_trigger
 
-.. note ::
-
-    There seems to be one frozen position among the trades.
-
 """
 
 import os
@@ -32,7 +28,6 @@ def strategy_path() -> Path:
     return Path(os.path.join(os.path.dirname(__file__), "..", "strategies", "test_only", "quickswap_dummy.py"))
 
 
-@pytest.mark.skipif(os.environ.get("CI") is not None, reason="This test is too flaky on Github CI. Manual runs only.")
 def test_trading_data_availability_based_strategy_cycle_trigger(
         strategy_path: Path,
     ):
@@ -69,6 +64,7 @@ def test_trading_data_availability_based_strategy_cycle_trigger(
         "MAX_POSITIONS": "2",
         "UNIT_TESTING": "true",
         "MAX_CYCLES": "1",
+        "LOG_LEVEL": "disabled",
     }
 
     # Don't use CliRunner.invoke() here,
