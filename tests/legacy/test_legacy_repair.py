@@ -47,6 +47,7 @@ def test_assess_repair_need(
     t = state.portfolio.get_trade_by_id(70)
     assert t.opened_at == datetime.datetime(2023, 3, 1, 19, 51, 0, 858)
 
+    assert len(state.portfolio.frozen_positions) == 3
     repair_report = repair_trades(state, attempt_repair=False, interactive=False)
     assert len(repair_report.frozen_positions) == 3
     assert len(repair_report.trades_needing_repair) == 3

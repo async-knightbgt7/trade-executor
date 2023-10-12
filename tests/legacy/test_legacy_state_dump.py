@@ -36,6 +36,13 @@ def state() -> State:
     return State.from_json(open(f, "rt").read())
 
 
+@pytest.fixture(scope="module")
+def state2() -> State:
+    """Newer legacy data dump from a different strategy."""
+    f = os.path.join(os.path.dirname(__file__), "legacy-state-dump-2.json")
+    return State.from_json(open(f, "rt").read())
+
+
 def test_legacy_get_statistics_as_dataframe(state: State):
     """We can convert any of our statistics to dataframes"""
 
@@ -155,3 +162,18 @@ def test_reverse_trading_universe_from_state(
     assert start == pd.Timestamp('2023-01-17 00:00:00')
     assert end == pd.Timestamp('2023-02-03 00:00:00')
 
+
+def test_legacy_calculate_all_statistics_dump_2(state2: State):
+    """Calculate state embedded statistics.
+
+    Use a newer legacy data dump.
+    """
+    portfolio = state2.portfolio
+    clock = datetime.datetime(2023, 10, 10)
+
+    # Calculate statistics in both modes
+    execution_mode = ExecutionMode.real_trading
+    calculate_statistics(clock, portfolio, execution_mode)
+
+    execution_mode = ExecutionMode.backtesting
+    calculate_statistics(clock, portfolio, execution_mode)
