@@ -1,4 +1,4 @@
-"""Create Jupyter Notebook based report.
+"""Create Jupyter Notebook based report static HTML tearsheet for a strategy.
 
 Further reading
 
@@ -9,7 +9,6 @@ import logging
 import os.path
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Optional
 
 import nbformat
 from bs4 import BeautifulSoup
@@ -20,10 +19,7 @@ from nbformat import NotebookNode
 
 from tradeexecutor.state.state import State
 from tradeexecutor.strategy.trading_strategy_universe import TradingStrategyUniverse
-from tradingstrategy.client import BaseClient
-
-from tradeexecutor.backtest.notebook import setup_charting_and_output
-from tradeexecutor.strategy.strategy_module import StrategyModuleInformation
+from tradeexecutor.utils.notebook import setup_charting_and_output
 
 
 logger = logging.getLogger(__name__)
