@@ -92,7 +92,7 @@ def grid_search_worker(
 
         # Simulate different cycles
         cycle = cycle_debug_data["cycle"]
-        if cycle % cycle_duration_days != 0:
+        if (cycle + 3) % cycle_duration_days != 0:
             return []
 
         assert positive_mometum_threshold >= 0
@@ -150,7 +150,7 @@ def grid_search_worker(
                         pair,
                         momentum,
                         stop_loss=stop_loss,
-                        take_profit=negative_take_profit,
+                        take_profit=take_profit,
                         leverage=1.0,
                     )
             else:
