@@ -68,17 +68,6 @@ def pair_universe(web3, exchange_universe: ExchangeUniverse, weth_usdc_spot_pair
 
 @pytest.fixture()
 def trading_strategy_universe(chain_id, exchange_universe, pair_universe, asset_usdc, persistent_test_client) -> TradingStrategyUniverse:
-    """Universe that also contains data about our reserve assets."""
-    # data_universe = Universe(
-    #     time_bucket=TimeBucket.d1,
-    #     chains=[ChainId(chain_id)],
-    #     exchanges=list(exchange_universe.exchanges.values()),
-    #     pairs=pair_universe,
-    #     candles=GroupedCandleUniverse.create_empty_qstrader(),
-    #     liquidity=GroupedLiquidityUniverse.create_empty(),
-    # )
-
-    # return TradingStrategyUniverse(data_universe=data_universe, reserve_assets=[asset_usdc])
 
     pairs = [
         (ChainId.polygon, "uniswap-v3", "WETH", "USDC", 0.0005),
