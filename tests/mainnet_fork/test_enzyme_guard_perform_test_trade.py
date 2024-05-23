@@ -226,3 +226,6 @@ def test_enzyme_guard_perform_test_trade(
         assert len(list(state.portfolio.get_all_trades())) == 4  # buy+sell matic and eth
         reserve_value = state.portfolio.get_default_reserve_position().get_value()
         assert reserve_value < 500
+
+
+
