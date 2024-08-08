@@ -50,6 +50,7 @@ from eth_defi.enzyme.deployment import POLYGON_DEPLOYMENT, EnzymeDeployment, ETH
 from eth_defi.enzyme.generic_adapter_vault import deploy_vault_with_generic_adapter
 from eth_defi.hotwallet import HotWallet
 from eth_defi.token import fetch_erc20_details
+from tradeexecutor.cli.guard import get_enzyme_deployment, generate_whitelist
 from tradeexecutor.monkeypatch.web3 import construct_sign_and_send_raw_middleware
 from tradingstrategy.chain import ChainId
 
@@ -74,7 +75,7 @@ def enzyme_deploy_vault(
     vault_record_file: Optional[Path] = Option(..., envvar="VAULT_RECORD_FILE", help="Store vault and comptroller addresses in this JSON file. It's important to write down all contract addresses."),
     fund_name: Optional[str] = Option(..., envvar="FUND_NAME", help="On-chain name for the fund shares"),
     fund_symbol: Optional[str] = Option(..., envvar="FUND_SYMBOL", help="On-chain token symbol for the fund shares"),
-    comptroller_lib: Optional[str] = Option(None, envvar="COMPTROLLER_LIB", help="Enzyme's ComptrollerLib address for custom deployments"),
+    comptroller_lib: Optional[str] = shared_options.comptroller_lib,
     denomination_asset: Optional[str] = Option(None, envvar="DENOMINATION_ASSET", help="Stablecoin asset used for vault denomination"),
 
     owner_address: Optional[str] = Option(None, envvar="OWNER_ADDRESS", help="The protocol or multisig address that is set as the owner of the vault"),
@@ -123,39 +124,19 @@ def enzyme_deploy_vault(
     web3.middleware_onion.add(construct_sign_and_send_raw_middleware(hot_wallet.account))
 
     # Build the list of whitelisted assets GuardV0 allows us to trade
-    whitelisted_asset_details = []
-    for token_address in whitelisted_assets.split():
-        token_address = token_address.strip()
-        if token_address:
-            whitelisted_asset_details.append(fetch_erc20_details(web3, token_address))
-
+    if denomination_asset not in whitelisted_assets:
+        # Unit test legacy hack
+        whitelisted_assets = denomination_asset + " " + whitelisted_assets
+    whitelisted_asset_details = generate_whitelist(web3, whitelisted_assets)
     assert len(whitelisted_asset_details) >= 1, "You need to whitelist at least one token as a trading pair"
+    denomination_token = whitelisted_asset_details[0]
 
-    if whitelisted_asset_details[0].symbol == "USDC":
-        # Unit test path
-        usdc = whitelisted_asset_details[0].contract
-        whitelisted_asset_details = whitelisted_asset_details[1:]
-    else:
-        # Will read from the chain
-        usdc = None
-
-    # No other supported Enzyme deployments
-    match chain_id:
-        case ChainId.ethereum:
-            deployment_info = ETHEREUM_DEPLOYMENT
-            enzyme_deployment = EnzymeDeployment.fetch_deployment(web3, ETHEREUM_DEPLOYMENT, deployer=hot_wallet.address)
-            denomination_token = fetch_erc20_details(web3, deployment_info["usdc"])
-            one_delta = False
-        case ChainId.polygon:
-            deployment_info = POLYGON_DEPLOYMENT
-            enzyme_deployment = EnzymeDeployment.fetch_deployment(web3, POLYGON_DEPLOYMENT, deployer=hot_wallet.address)
-            denomination_token = fetch_erc20_details(web3, deployment_info["usdc"])
-            one_delta = True
-        case _:
-            assert comptroller_lib, f"You need to give Enzyme's ComptrollerLib address for a chain {chain_id}"
-            assert denomination_asset, f"You need to give denomination_asset for a chain {chain_id}"
-            enzyme_deployment = EnzymeDeployment.fetch_deployment(web3, {"comptroller_lib": comptroller_lib}, deployer=hot_wallet.address)
-            denomination_token = fetch_erc20_details(web3, denomination_asset)
+    enzyme_deployment = get_enzyme_deployment(
+        web3,
+        chain_id,
+        hot_wallet,
+        comptroller_lib=comptroller_lib
+    )
 
     # Check the chain is online
     logger.info(f"  Chain id is {web3.eth.chain_id:,}")
@@ -200,7 +181,7 @@ def enzyme_deploy_vault(
     if asset_manager_address != hot_wallet.address:
         logger.info("Asset manager is %s", asset_manager_address)
     else:
-        logger.warning("No separate asset manager role set: will use the current hot wallet as the asset manager")
+        logger.info("No separate asset manager role set: will use the current hot wallet as the asset manager for the vault")
 
     logger.info("-" * 80)
 
@@ -237,9 +218,9 @@ def enzyme_deploy_vault(
             # Try to get some useful debug info from Anvil
             web3config.close(logging.ERROR)
 
-        logger.exception(e)  # TODO: Typer does not display this exception?
+        logger.exception(e)  # The fancy traceback formatter does not do nested
 
-        raise RuntimeError(f"Deployment failed. Hot wallet: {hot_wallet.address}, denomination asset: {denomination_token.address}.\n{e}") from e
+        raise RuntimeError(f"Deployment failed. Hot wallet: {hot_wallet.address}.\nException: {e}") from e
 
     if vault_record_file and (not simulate):
         # Make a small file, mostly used to communicate with unit tests
