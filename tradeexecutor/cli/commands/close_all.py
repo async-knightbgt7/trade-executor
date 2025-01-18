@@ -4,6 +4,7 @@ import datetime
 from pathlib import Path
 from typing import Optional
 
+from . import shared_options
 from .app import app
 from ..bootstrap import prepare_executor_id, prepare_cache, create_web3_config, create_state_store, \
     create_execution_and_sync_model, create_client
@@ -16,10 +17,8 @@ from ...strategy.execution_model import AssetManagementMode
 from ...strategy.run_state import RunState
 from ...strategy.strategy_module import read_strategy_module, StrategyModuleInformation
 from ...strategy.trading_strategy_universe import TradingStrategyUniverseModel
-from ...strategy.universe_model import UniverseOptions
 from ...utils.timer import timed_task
-from tradeexecutor.cli.commands import shared_options
-from tradeexecutor.cli.close_all import close_all as _close_all
+from tradeexecutor.cli.close_position import close_single_or_all_positions as _close_all
 
 
 @app.command()
